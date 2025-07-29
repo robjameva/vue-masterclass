@@ -1,10 +1,9 @@
 <script setup lang="ts">
+import AuthLayout from '@/components/layout/main/AuthLayout.vue';
 </script>
 
 <template>
-  <h1>Welcome to Pulse</h1>
+  <AuthLayout>
+    <RouterView />
+  </AuthLayout>
 </template>
-
-<style scoped>
-
-</style>
