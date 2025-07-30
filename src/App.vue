@@ -1,9 +1,17 @@
 <script setup lang="ts">
-import AuthLayout from '@/components/layout/main/AuthLayout.vue';
 </script>
-
+<!-- REV Need to use suspense with <RouterView> -->
 <template>
   <AuthLayout>
-    <RouterView />
+    <RouterView v-slot="{ Component, route }">
+      <Suspense v-if="Component">
+        <template #default>
+          <Component :is="Component" :key="route.name" />
+        </template>
+        <template #fallback>
+          <span>Loading...</span>
+        </template>
+      </Suspense>
+    </RouterView>
   </AuthLayout>
 </template>

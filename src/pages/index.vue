@@ -8,4 +8,5 @@
 
 <script lang="ts" setup>
 
+usePageStore().pageData.title = 'Home Page';
 </script>
