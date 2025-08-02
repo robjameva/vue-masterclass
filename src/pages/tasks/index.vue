@@ -11,11 +11,9 @@ usePageStore().pageData.title = 'Tasks Page';
 
 const tasks = ref<TaskWithProject | null>(null);
 const getTasks = async () => {
-  const { data, error } = await tasksWithProjectsQuery
+  const { data, error, status } = await tasksWithProjectsQuery
 
-  if (error) {
-    console.error('Error fetching tasks:', error);
-  }
+  if (error) useErrorStore().setError({ error, customCode: status })
 
   tasks.value = data;
 };

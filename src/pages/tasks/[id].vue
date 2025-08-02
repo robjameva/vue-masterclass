@@ -82,11 +82,8 @@ watch(
 )
 
 const getTask = async () => {
-  const { data, error } = await taskQuery(parseInt(route.params.id));
-
-  if (error) {
-    console.error('Error fetching task:', error);
-  }
+  const { data, error, status } = await taskQuery(parseInt(route.params.id));
+  if (error) useErrorStore().setError({ error, customCode: status })
 
   task.value = data;
 };

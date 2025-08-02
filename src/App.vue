@@ -1,9 +1,20 @@
 <script setup lang="ts">
+
+const errorStore = useErrorStore();
+
+// REV this acts as a global error handler
+// Registers a hook to be called when an error propagating from a descendant component has been captured.
+onErrorCaptured((error) => {
+  errorStore.setError({ error });
+});
+
 </script>
 <!-- REV Need to use suspense with <RouterView> -->
 <template>
   <AuthLayout>
-    <RouterView v-slot="{ Component, route }">
+    <AppErrorPage v-if="errorStore.activeError" />
+
+    <RouterView v-else v-slot="{ Component, route }">
       <Suspense v-if="Component">
         <template #default>
           <Component :is="Component" :key="route.name" />
