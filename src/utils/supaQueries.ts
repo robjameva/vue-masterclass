@@ -18,7 +18,8 @@ export const projectsQuery = supabase
 .select('*');
 
 export type Project = QueryData<ReturnType<typeof projectQuery>>;
-export const projectQuery = (slug: string) => supabase.from('projects')
+export const projectQuery = (slug: string) => {
+  return supabase.from('projects')
   .select(`
     *,
     tasks (
@@ -27,11 +28,11 @@ export const projectQuery = (slug: string) => supabase.from('projects')
   `)
   .eq('slug', slug)
   .single();
-
-
+  }
 
 export type Task = QueryData<ReturnType<typeof taskQuery>>;
-export const taskQuery = (id: number) => supabase.from('tasks')
+export const taskQuery = (id: number) => {
+  return supabase.from('tasks')
   .select(`
     *,
     projects (
@@ -40,3 +41,12 @@ export const taskQuery = (id: number) => supabase.from('tasks')
   `)
   .eq('id', id)
   .single();
+  }
+
+export type Profile = QueryData<ReturnType<typeof profileQuery>>;
+export const profileQuery = (id: string) => {
+  return supabase.from('profiles')
+  .select()
+  .eq('id', id)
+  .single();
+  }

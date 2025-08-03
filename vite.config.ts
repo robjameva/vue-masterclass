@@ -28,22 +28,23 @@ export default defineConfig({
       include: [
         /\.[tj]sx?$/, // .ts, .tsx, .js, .jsx
         /\.vue$/,
-          /\.vue\?vue/, // .vue
-          /\.vue\.[tj]sx?\?vue/, // .vue (vue-loader with experimentalInlineMatchResource enabled)
-          /\.md$/, // .md
-        ],
-        imports: [
-          // presets
-          'vue',
-          VueRouterAutoImports,
-          { 'pinia': ['defineStore', 'storeToRefs', 'acceptHMRUpdate' ] }
-        ],
-        dts: true, // Generate TypeScript declaration file
-        viteOptimizeDeps: true,
-        dirs: [
-          'src/stores',
-        ]
-      }
+        /\.vue\?vue/, // .vue
+        /\.vue\.[tj]sx?\?vue/, // .vue (vue-loader with experimentalInlineMatchResource enabled)
+        /\.md$/, // .md
+      ],
+      imports: [
+        // presets
+        'vue',
+        VueRouterAutoImports,
+        { 'pinia': ['defineStore', 'storeToRefs', 'acceptHMRUpdate'] }
+      ],
+      dts: true, // Generate TypeScript declaration file
+      viteOptimizeDeps: true,
+      dirs: [
+        'src/stores/**',
+        'src/composables/**',
+      ]
+    }
     ),
     Components({}),
   ],

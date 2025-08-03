@@ -51,7 +51,7 @@ const table = useVueTable({
 </template>
 
 <style scoped>
-@reference "tailwindcss";
+@reference '@/index.css';
 
 td {
   @apply p-0;

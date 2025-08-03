@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { logOut } from '@/utils/supaAuth';
+
 
 const links = [
   { title: 'Dashboard', to: '/', icon: 'lucide:house' },
@@ -9,8 +11,24 @@ const links = [
 const accountLinks = [
   { title: 'Profile', to: '/profile', icon: 'lucide:user' },
   { title: 'Settings', to: '/settings', icon: 'lucide:settings' },
-  { title: 'Sign out', to: '/signout', icon: 'lucide:log-out' }
+  { title: 'Sign out', icon: 'lucide:log-out' }
 ];
+
+const router = useRouter()
+// REV notice the dynamic import
+// This is needed because this sidebar component is used
+// in the AuthLayout.vue directly, not in the router view
+// So on page load, we need to ensure the auth store is ready
+const handleActionClicked = async (linkTitle: string) => {
+  if (linkTitle == 'Sign out') {
+    const { logOut } = await import('@/utils/supaAuth');
+    const isLoggedOut = await logOut();
+
+    if (isLoggedOut) {
+      router.push('/login');
+    }
+  }
+};
 </script>
 
 <template>
@@ -31,7 +49,7 @@ const accountLinks = [
       </div>
 
       <div class="border-y text-center bg-background py-3">
-        <SideBarLinks :links="accountLinks" />
+        <SideBarLinks :links="accountLinks" @actionClicked="handleActionClicked" />
       </div>
     </nav>
   </aside>

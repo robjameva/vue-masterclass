@@ -103,7 +103,7 @@ await getProject();
 </script>
 
 <style>
-@reference "tailwindcss";
+@reference '@/index.css';
 
 th {
   @apply w-[100px];

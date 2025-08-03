@@ -8,6 +8,10 @@ onErrorCaptured((error) => {
   errorStore.setError({ error });
 });
 
+onMounted(async () => {
+  useAuthStore().trackAuthChanges();
+});
+
 </script>
 <!-- REV Need to use suspense with <RouterView> -->
 <template>

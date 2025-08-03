@@ -19,9 +19,10 @@ export const useErrorStore = defineStore('error-store', () => {
       activeError.value.customCode = customCode || 500
       return
     }
-
-    activeError.value = Error(error)
+    const castError = error as PostgrestError
+    activeError.value = new Error(castError.message) as CustomError
     activeError.value.customCode = customCode || 500
+    activeError.value.details = castError.details
   }
 
   const clearError = () => {
@@ -36,3 +37,8 @@ export const useErrorStore = defineStore('error-store', () => {
     clearError
   }
 })
+
+// REV Enables HMR for the store
+if (import.meta.hot) {
+  import.meta.hot.accept(acceptHMRUpdate(useErrorStore, import.meta.hot))
+}
