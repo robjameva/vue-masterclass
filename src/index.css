@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* @config "../tailwind.config.js"; */
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -117,7 +119,19 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* REV super simple transition but it feels soooo smooth */
+.scale-enter-active,
+.scale-leave-active {
+  transition: transform 0.1s;
+}
+
+.scale-enter-from,
+.scale-leave-to {
+  transform: scale(0.3);
 }

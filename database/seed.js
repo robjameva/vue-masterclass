@@ -25,12 +25,12 @@ const logStep = (stepMessage) => {
   console.log(stepMessage)
 }
 
-const PrimaryTestUserExists = async () => {
+const TestUserExists = async (username) => {
   logStep('Checking if primary test user exists...')
   const { data, error } = await supabase
     .from('profiles')
     .select('id, username')
-    .eq('username', 'testaccount1')
+    .eq('username', username)
     .single()
 
   if (error) {
@@ -42,12 +42,13 @@ const PrimaryTestUserExists = async () => {
   return data?.id
 }
 
-const createPrimaryTestUser = async () => {
-  logStep('Creating primary test user...')
-  const firstName = 'Test'
-  const lastName = 'Account'
-  const userName = 'testaccount1'
-  const email = testingUserEmail
+const createTestUser = async (testUserNum = 0) => {
+  logStep(`Creating test user ${testUserNum}...`)
+  const isTestUser = testUserNum > 0
+  const firstName = !isTestUser ? 'Robert' : 'Test'
+  const lastName = !isTestUser ? 'Evanik' : 'Account'
+  const userName = !isTestUser ? 'robjameva' : `testaccount${testUserNum}`
+  const email = !isTestUser ? testingUserEmail : `testuser${testUserNum}@example.com`
   const { data, error } = await supabase.auth.signUp({
     email: email,
     password: 'password',
@@ -71,16 +72,16 @@ const createPrimaryTestUser = async () => {
       id: userId,
       full_name: firstName + ' ' + lastName,
       username: userName,
-      bio: 'The main testing account',
+      bio: 'The testing account',
       avatar_url: `https://i.pravatar.cc/150?u=${data.user.id}`
     })
 
-    logStep('Primary test user created successfully.')
+    logStep('Test user created successfully.')
     return userId
   }
 }
 
-const seedProjects = async (numEntries, userId) => {
+const seedProjects = async (numEntries, userIds) => {
   logStep('Seeding projects...')
   const projects = []
 
@@ -92,7 +93,7 @@ const seedProjects = async (numEntries, userId) => {
       slug: name.toLocaleLowerCase().replace(/ /g, '-'),
       description: faker.lorem.paragraphs(2),
       status: faker.helpers.arrayElement(['in-progress', 'completed']),
-      collaborators: faker.helpers.arrayElements([userId])
+      collaborators: faker.helpers.arrayElements(userIds, { min: 2, max: 5 }),
     })
   }
 
@@ -108,7 +109,7 @@ const seedProjects = async (numEntries, userId) => {
   return data
 }
 
-const seedTasks = async (numEntries, projectsIds, userId) => {
+const seedTasks = async (numEntries, projectsIds, userIds) => {
   logStep('Seeding tasks...')
   const tasks = []
 
@@ -118,9 +119,9 @@ const seedTasks = async (numEntries, projectsIds, userId) => {
       status: faker.helpers.arrayElement(['in-progress', 'completed']),
       description: faker.lorem.paragraph(),
       due_date: faker.date.future(),
-      profile_id: userId,
+      profile_id: faker.helpers.arrayElement(userIds),
       project_id: faker.helpers.arrayElement(projectsIds),
-      collaborators: faker.helpers.arrayElements([userId])
+      collaborators: faker.helpers.arrayElements([userIds])
     })
   }
 
@@ -137,21 +138,33 @@ const seedTasks = async (numEntries, projectsIds, userId) => {
 }
 
 const seedDatabase = async (numEntriesPerTable) => {
-  let userId
+  let userIds = []
+  const testUsersNumArray = Array.from({ length: 5 }, (_, i) => i + 1)
 
-  const testUserId = await PrimaryTestUserExists()
+  const myUserId = await TestUserExists('robjameva')
 
-  if (!testUserId) {
-    const primaryTestUserId = await createPrimaryTestUser()
-    userId = primaryTestUserId
+  if (!myUserId) {
+    const primaryTestUserId = await createTestUser(0)
+    userIds.push(primaryTestUserId)
   } else {
-    userId = testUserId
+    userIds.push(myUserId)
   }
 
-  const projectsIds = (await seedProjects(numEntriesPerTable, userId)).map(
+  for (let i = 0; i < testUsersNumArray.length; i++) {
+    const testUserNum = testUsersNumArray[i]
+    const testUserId = await createTestUser(testUserNum)
+    if (testUserId) {
+      logStep(`Test user ${testUserNum} created with ID: ${testUserId}`)
+      userIds.push(testUserId)
+    } else {
+      logStep(`Test user ${testUserNum} already exists or failed to create.`)
+    }
+  }
+
+  const projectsIds = (await seedProjects(numEntriesPerTable, userIds)).map(
     (project) => project.id
   )
-  await seedTasks(numEntriesPerTable, projectsIds, userId)
+  await seedTasks(numEntriesPerTable, projectsIds, userIds)
 }
 
 const numEntriesPerTable = 10

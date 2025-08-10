@@ -2,26 +2,30 @@
   <Table v-if="project">
     <TableRow>
       <TableHead> Name </TableHead>
-      <TableCell> {{ project.name }} </TableCell>
+      <TableCell>
+        <AppInPlaceEditText v-model="project.name" @commit="updateProject" />
+      </TableCell>
     </TableRow>
     <TableRow>
-      <TableHead> Description </TableHead>
+      <TableHead>Description </TableHead>
       <TableCell>
-        {{ project.description }}
+        <AppInPlaceEditTextArea v-model="project.description" @commit="updateProject" />
       </TableCell>
     </TableRow>
     <TableRow>
       <TableHead> Status </TableHead>
-      <TableCell>{{ project.status }}</TableCell>
+      <TableCell>
+        <AppInPlaceEditToggle v-model="project.status" @commit="updateProject" />
+      </TableCell>
     </TableRow>
     <TableRow>
       <TableHead> Collaborators </TableHead>
       <TableCell>
         <div class="flex">
-          <Avatar class="-mr-4 border border-primary hover:scale-110 transition-transform"
-            v-for="collab in project.collaborators" :key="collab">
-            <RouterLink class="w-full h-full flex items-center justify-center" :to="`/users/${collab}`">
-              <AvatarImage :src="collab" :alt="collab" />
+          <Avatar class="-mr-4 border border-primary hover:scale-110 transition-transform" v-for="collab in collabs"
+            :key="collab.id">
+            <RouterLink class="w-full h-full flex items-center justify-center" :to="`/users/${collab.username}`">
+              <AvatarImage :src="collab.avatar_url || ''" :alt="collab.username" />
               <AvatarFallback> </AvatarFallback>
             </RouterLink>
           </Avatar>
@@ -44,8 +48,13 @@
           </TableHeader>
           <TableBody>
             <TableRow v-for="task in project.tasks" :key="task.id">
-              <TableCell> {{ task.name }} </TableCell>
-              <TableCell> {{ task.status }} </TableCell>
+              <TableCell class="p-0">
+                <RouterLink class="text-left block hover:bg-muted p-4" :to="`/tasks/${task.id}`"> {{ task.name }}
+                </RouterLink>
+              </TableCell>
+              <TableCell>
+                <AppInPlaceEditToggle readonly :model-value="task.status" />
+              </TableCell>
               <TableCell> {{ task.due_date }} </TableCell>
             </TableRow>
           </TableBody>
@@ -76,12 +85,13 @@
     </div>
   </section>
 </template>
-<script setup lang="ts">
-import { projectQuery } from '@/utils/supaQueries';
-import type { Project } from '@/utils/supaQueries';
 
-const route = useRoute('/projects/[slug]');
-const project = ref<Project | null>(null);
+<script setup lang="ts">
+const { slug } = useRoute('/projects/[slug]').params;
+const projectsLoaded = useProjectsStore()
+const { project } = storeToRefs(projectsLoaded);
+const { getProject, updateProject } = projectsLoaded;
+const { getProfilesByIds, collabs } = useCollabs();
 
 // Watch for changes in the project name to update the page title
 watch(
@@ -91,15 +101,11 @@ watch(
   }
 )
 
-const getProject = async () => {
-  const { data, error, status } = await projectQuery(route.params.slug);
+// Load the project data when the component is mounted
+await getProject(slug);
 
-  if (error) useErrorStore().setError({ error, customCode: status });
+getProfilesByIds(project.value?.collaborators || []);
 
-  project.value = data || null;
-};
-
-await getProject();
 </script>
 
 <style>

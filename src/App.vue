@@ -19,7 +19,7 @@ onMounted(async () => {
     <AppErrorPage v-if="errorStore.activeError" />
 
     <RouterView v-else v-slot="{ Component, route }">
-      <Suspense v-if="Component">
+      <Suspense v-if="Component" :timeout="0">
         <template #default>
           <Component :is="Component" :key="route.name" />
         </template>

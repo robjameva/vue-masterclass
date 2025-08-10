@@ -8,6 +8,11 @@ import skipFormatting from '@vue/eslint-config-prettier/skip-formatting'
 // configureVueProject({ scriptLangs: ['ts', 'tsx'] })
 // More info at https://github.com/vuejs/eslint-config-typescript/#advanced-setup
 
+
+// REV this skipFormatting is a workaround for conflicting Prettier and ESLint rules
+// it will skip formatting rules in the ESLint config
+// and use Prettier for formatting instead
+// https://vueschool.io/lessons/set-up-eslint-9-with-flat-config-in-vue-js
 export default defineConfigWithVueTs(
   {
     name: 'app/files-to-lint',

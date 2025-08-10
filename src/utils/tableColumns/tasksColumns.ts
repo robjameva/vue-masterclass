@@ -1,8 +1,11 @@
 import type { ColumnDef } from "@tanstack/vue-table";
-import type { TaskWithProject } from "../supaQueries";
+import type { TasksWithProject } from "../supaQueries";
 import { RouterLink } from "vue-router";
+import AppInPlaceEditToggle from "@/components/AppInPlaceEdit/AppInPlaceEditToggle.vue";
+import type { GroupedCollabs } from "@/types/GroupedCollabs";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-export const columns: ColumnDef<TaskWithProject[0]>[] = [
+export const columns = (collabs: Ref<GroupedCollabs>): ColumnDef<TasksWithProject[0]>[] => [
   {
     accessorKey: 'name',
     header: () => h('div', { class: 'text-left' }, 'Name'),
@@ -11,7 +14,7 @@ export const columns: ColumnDef<TaskWithProject[0]>[] = [
   {
     accessorKey: 'status',
     header: () => h('div', { class: 'text-left' }, 'Status'),
-    cell: ({ row }) => h('div', { class: 'text-left' }, row.getValue('status')),
+    cell: ({ row }) => h(AppInPlaceEditToggle, { modelValue: row.original.status, readonly: true }),
   },
   {
     accessorKey: 'due_date',
@@ -35,6 +38,29 @@ export const columns: ColumnDef<TaskWithProject[0]>[] = [
   {
     accessorKey: 'collaborators',
     header: () => h('div', { class: 'text-left' }, 'Collaborators'),
-    cell: ({ row }) => h('div', { class: 'text-left' }, JSON.stringify(row.getValue('collaborators'))),
+    cell: ({ row }) => {
+      return h(
+        'div',
+        { class: 'text-left font-medium flex h-20 items-center' },
+        collabs.value[row.original.id] ? (
+          collabs.value[row.original.id].map(collab => {
+            return h(RouterLink, {
+              to: `/users/${collab.username}`,
+            }, () => h(
+              Avatar,
+              { class: 'hover:scale-110 transition-transform' },
+              () => h(AvatarImage, { src: collab.avatar_url || "" },
+              )
+            ))
+          })
+        ) : row.original.collaborators.map(() => {
+          return h(
+            Avatar,
+            { class: 'animate-pulse' },
+            () => h(AvatarFallback) // Fallback for missing avatars
+          )
+        })
+      )
+    },
   }
 ];

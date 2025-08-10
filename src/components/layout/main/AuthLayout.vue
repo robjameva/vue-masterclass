@@ -2,10 +2,12 @@
 // Need storeToRefs to access reactive properties
 // Because we are destructuring the store
 const { pageData } = storeToRefs(usePageStore());
+const taskSheetOpen = ref(false);
 </script>
 
 <template>
-  <SideBar />
+  <SideBar @task-clicked="taskSheetOpen = true" />
+  <AppNewTask v-model="taskSheetOpen" />
   <div class="flex flex-col lg:ml-52 ml-16 transition-[margin]">
     <TopNavBar />
 
