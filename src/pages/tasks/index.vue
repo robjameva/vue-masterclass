@@ -13,4 +13,14 @@ await getTasks();
 const { getGroupedCollabs, groupedCollabs } = useCollabs();
 getGroupedCollabs(tasks.value ?? []);
 const columnsWithCollabs = columns(groupedCollabs);
+
+useMeta({
+  title: 'Tasks',
+  meta: [
+    {
+      name: 'description',
+      content: 'Tasks page - view and manage your tasks'
+    }
+  ]
+});
 </script>

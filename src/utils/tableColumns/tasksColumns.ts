@@ -9,7 +9,7 @@ export const columns = (collabs: Ref<GroupedCollabs>): ColumnDef<TasksWithProjec
   {
     accessorKey: 'name',
     header: () => h('div', { class: 'text-left' }, 'Name'),
-    cell: ({ row }) => h(RouterLink, { to: `/tasks/${row.original.id}`, class: 'text-left font-medium hover:bg-muted block w-full' }, () => row.getValue('name')),
+    cell: ({ row }) => h(RouterLink, { to: `/tasks/${row.original.id}`, class: 'text-left font-medium hover:bg-muted block' }, () => row.getValue('name')),
   },
   {
     accessorKey: 'status',

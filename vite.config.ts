@@ -36,7 +36,8 @@ export default defineConfig({
         // presets
         'vue',
         VueRouterAutoImports,
-        { 'pinia': ['defineStore', 'storeToRefs', 'acceptHMRUpdate'] }
+        { 'pinia': ['defineStore', 'storeToRefs', 'acceptHMRUpdate'] },
+        { 'vue-meta': ['useMeta'] }
       ],
       dts: true, // Generate TypeScript declaration file
       viteOptimizeDeps: true,

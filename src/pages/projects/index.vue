@@ -22,4 +22,14 @@ const { getGroupedCollabs, groupedCollabs } = useCollabs();
 getGroupedCollabs(projects.value ?? []);
 // use the composable state
 const columnsWithCollabs = columns(groupedCollabs);
+
+useMeta({
+  title: 'Projects',
+  meta: [
+    {
+      name: 'description',
+      content: 'Projects page - view and manage your projects'
+    }
+  ]
+});
 </script>

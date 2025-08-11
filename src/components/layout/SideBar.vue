@@ -1,5 +1,40 @@
 <script setup lang="ts">
+import { menuKey } from '@/utils/injectionKeys';
+import { useWindowSize } from '@vueuse/core';
+import type { MenuInjectionOptions } from '@/utils/injectionKeys';
+
 defineEmits(['taskClicked', 'projectClicked']);
+
+const { menuOpen, toggleMenu } = inject(menuKey) as MenuInjectionOptions
+const { width } = useWindowSize();
+
+// REV
+// `watch` requires you to explicitly specify the reactive data sources it should observe.
+// This can be a single ref, a reactive object, a computed property, a getter function,
+// or an array of any of these.
+
+// `watchEffect` automatically tracks all reactive properties accessed synchronously
+// within its callback function. You do not need to explicitly declare dependencies.
+
+// Use watch when:
+// You need to perform a side effect only when specific, explicitly defined reactive data changes.
+// You need access to both the new and old values of the watched data.
+// You want to control the initial execution behavior (e.g., only run on change, or immediately).
+
+// Use watchEffect when:
+// You want to automatically react to any reactive data used within a block of code.
+// You need the effect to run immediately upon setup.
+// You don't need access to the previous values of the reactive data.
+
+// This will run on initial render and whenever the width changes
+// watchEffect will automatically track the `width` reactive property
+watchEffect(() => {
+  if (width.value < 1024) {
+    menuOpen.value = false;
+  } else {
+    menuOpen.value = true;
+  }
+});
 
 const links = [
   { title: 'Dashboard', to: '/', icon: 'lucide:house' },
@@ -31,9 +66,10 @@ const handleActionClicked = async (linkTitle: string) => {
 </script>
 
 <template>
-  <aside class="flex flex-col h-screen gap-2 border-r fixed bg-muted/40 lg:w-52 w-16 transition-[width]">
+  <aside class="flex flex-col h-screen gap-2 border-r fixed bg-muted/40 transition-[width]"
+    :class="{ 'w-24': !menuOpen, 'w-52': menuOpen }">
     <div class="flex h-16 items-center border-b px-2 lg:px-4 shrink-0 gap-1 justify-between">
-      <Button variant="outline" size="icon" class="w-8 h-8">
+      <Button @click="toggleMenu" variant="outline" size="icon" class="w-8 h-8">
         <iconify-icon icon="lucide:menu"></iconify-icon>
       </Button>
       <DropdownMenu>
